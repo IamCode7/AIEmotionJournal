@@ -8,10 +8,11 @@ import java.util.Properties;
 public class UserService {
     // < 계정 정보 파일을 어디에 저장할지 정함(경로 저장) >
     private final Path userFile = Path.of(
-            System.getProperty("user.home"),
-            ".ai-emotion-journal",
+            System.getProperty("user.dir"),
+            "data",
             "users-plain.properties");
     // - Path : 자바에서 파일을 저장할 때 쓰는 자료형
+    // - 프로젝트 폴더의 data위치에 저장됌
 
     // < 회원 가입 >
     public boolean register(String id, char[] password)

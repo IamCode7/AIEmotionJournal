@@ -10,11 +10,12 @@ import java.util.UUID;
 
 public class DiaryService {
 
-    // < 아이디 저장할 경로 >
+    // < 일기 저장 폴더 위치 >
     private final Path dataDir = Path.of(
-            System.getProperty("user.home"),
-            "ai-emotion-journal",
+            System.getProperty("user.dir"),
+            "data",
             "user-data");
+    // - 프로젝트 폴더에 저장됌
 
     // < 계정별 일기 폴더 경로 >
     private Path getDiaryDir(String userId) {

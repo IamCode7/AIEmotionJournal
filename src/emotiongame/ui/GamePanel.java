@@ -9,6 +9,7 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.net.URL;
+import java.util.List;
 
 // 게임 화면 - 패널
 public class GamePanel extends JPanel {
@@ -180,6 +181,8 @@ public class GamePanel extends JPanel {
 
                                 String emotion = aiResult.getMainEmotion();
                                 
+                                answers.add(answer);
+                                emotions.add(emotion);
                                 evolveCharacter(emotion);
 
                                 JOptionPane.showMessageDialog(
@@ -211,8 +214,7 @@ public class GamePanel extends JPanel {
                                 // => 질문 3개에 모두 답했다면 파일에 저장
                                 // - 1. StringBuilder : 문자열 이어 붙이는 객체
 
-                                answers.add(answer);
-                                emotions.add(emotion);
+                                
                                 System.out.println("누적 감정 : " + emotions);
                                 qListNumber++;
 
@@ -311,18 +313,75 @@ public class GamePanel extends JPanel {
     }
     // - setIcon : 현재 이미지를 바꾸는 기능
 
-    private void evolveCharacter(String emotion){
-        if(!emotion.equals("기쁨")){
-            return;
+    // < 감정 이름을 영어로 바꿈 >
+    // -> 감정 이름이 영어여야지 이미지를 찾을 수 있음.
+    private String toEnglishEmotion(String emotion) {
+        switch (emotion) {
+            case "기쁨":
+                return "joy";
+            case "슬픔":
+                return "sadness";
+            case "분노":
+                return "anger";
+            case "불안":
+                return "anxiety";
+            case "평온":
+                return "calm";
+            default:
+                throw new IllegalArgumentException("잘못된 감정");
         }
-        int stage = emotions.size() + 1;
-        if (stage == 1) {
-        changeImage("/images/baby/testBaby.png");
-    } else if (stage == 2) {
-        changeImage("/images/growth/testGrowth.png");
-    } else if (stage == 3) {
-        changeImage("/images/adult/testAdult.png");
     }
 
+    // < 이미지 진화 기능(이미지 파일 이름 구하기) > 
+    private void evolveCharacter(String emotion){
+        String[] emotinoOrder = {
+            "기쁨", "슬픔", "분노", "불안", "평온"
+        };
+
+        String fileName = "";
+        for(String t : emotinoOrder){
+            int count = 0;
+            for(String e: emotions) {
+                if(t.equals(e)) count++;
+            }
+
+            for(int i = 0;i< count ;i++){
+                if(!fileName.isEmpty()) {
+                    fileName += "_";
+                }
+
+                fileName += toEnglishEmotion(t);
+            }
+        }
+        fileName += ".png";
+        System.out.println("이미지 파일명 : " + fileName);
+
+        int stage = emotions.size();
+
+        String folder;
+
+        switch(stage){
+            case 1:
+                folder = "baby";
+                break;
+            case 2:
+                folder = "growth";
+                break;
+            case 3:
+                folder = "adult";
+                break;
+            default:
+                return;
+        }
+
+        String imagePath = "/images/" + folder + "/" + fileName;
+        System.out.println("이미지 경로 : " + imagePath);
+        changeImage(imagePath);
     }
+    // - 5개의 감정을 앞에서 부터 차례로 내 일기의 감정들과 비교
+    // - 예를 들어 기쁨이란 감정이 두번 저장되어있으면 count = 2
+    // - 총 감정 횟수가 같지만 순서가 다른 경우 파일 이름을 동일하게 하기 위해 구현
+    // - evolveCharacter() (감정 등장 횟수 계산) -> toEnglishEmotion() (한글 감정 영어로) -> evolveCharacter() : 파일명 완성
+    // - stage : emotions에 저장된 감정의 개수 마다 사용자의 대답 횟수를 구함
+    // - foler 경로를 구하고 -> folder 경로와 fileName으로 imagePath를 구하고 -> 이미지를 바꿈
 }

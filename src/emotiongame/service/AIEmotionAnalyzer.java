@@ -4,9 +4,11 @@ import emotiongame.model.EmotionResult;
 import java.util.List;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
+import com.openai.errors.UnauthorizedException;
 import com.openai.models.ChatModel;
 import com.openai.models.responses.ResponseCreateParams;
 import com.openai.models.responses.StructuredResponseCreateParams;
+import java.io.IOException;
 
 public class AIEmotionAnalyzer {
 
@@ -34,7 +36,19 @@ public class AIEmotionAnalyzer {
                 사용자 일기:
                 """ + answer;
 
-        String API_KEY = "YOUR_API_KEY";
+        String API_KEY;
+
+        // < 저장된 API키 가지고 오기 >
+        try {
+                API_KEY = ApiKeyService.loadApiKey();
+        } catch(IOException e){
+                throw new IllegalStateException("API Key 불러오기 실패", e);
+        }
+
+        // < API 키 등록 여부 확인 >
+        if(API_KEY.isEmpty()){
+                throw new IllegalStateException("설정에서 API Key를 등록해주세요.");
+        }
 
         // AI 클라이언트 설정
         OpenAIClient client = OpenAIOkHttpClient.builder()
@@ -53,7 +67,10 @@ public class AIEmotionAnalyzer {
         // 어떤 모델에 무엇을 요청할껀가
 
         // AI 응답의 결과를 형식에 맞게 저장
-        EmotionResult result = client.responses()
+        EmotionResult result;
+
+        try {
+        result = client.responses()
                 .create(params)
                 .output()
                 .stream()
@@ -62,6 +79,14 @@ public class AIEmotionAnalyzer {
                 .flatMap(content -> content.outputText().stream())
                 .findFirst()
                 .orElseThrow(() -> new IllegalStateException("AI 분석 결과가 없습니다."));
+
+        } catch (UnauthorizedException e) {
+        throw new IllegalStateException(
+                "API Key가 올바르지 않습니다. 설정에서 다시 등록해주세요.", e
+        );
+        } finally {
+                client.close();
+        }
         // response : api 사용하기 위한 객체 가져옴
         // create : param에 적힌 정보로 AI 서버에 요청 후 결과를 가져옴
         // output() : 전체 응답에서 출력항목 가지고 옴 -> 리스트 형식 반환 item -> message -> content

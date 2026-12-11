@@ -4,12 +4,27 @@ import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
 import java.net.URL;
+import emotiongame.service.ApiKeyService;
+import java.io.IOException;
 
 // 메인화면 - 패널
 public class StartPanel extends JPanel {
     public StartPanel(MainFrame frame){
         setLayout(null);
-        
+
+        // < 설정 버튼 >
+        JButton settingBtn = new JButton("⚙");
+        settingBtn.setBounds(10,10,50,40);
+        settingBtn.setToolTipText("API 키 설정");
+        add(settingBtn);
+
+        // < 설정 페이지 보여주기 >
+        settingBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e){
+                frame.showSettings();
+            }
+        });
+
         // < 게임 제목 >
         JLabel title = new JLabel("AI 감정일기");
         title.setBounds(175,150,150,40);
@@ -51,7 +66,16 @@ public class StartPanel extends JPanel {
         startButton.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent e) {
-                frame.showGame();
+                try{
+                    String apiKey = ApiKeyService.loadApiKey();
+                    if(apiKey.isEmpty()){
+                        JOptionPane.showMessageDialog(StartPanel.this,"설정에서 API KEY를 등록해주세요");
+                        return;
+                    }
+                    frame.showGame();
+                } catch(IOException ex){
+                    JOptionPane.showMessageDialog(StartPanel.this,"설정에서 API KEY 불러오기 실패");
+                }
             }
         });
     }

@@ -24,6 +24,7 @@ public class MainFrame extends JFrame {
         mainPanel.add(new LoginPanel(this), "LOGIN");
         mainPanel.add(new StartPanel(this), "START");
         mainPanel.add(new GamePanel(this),"GAME");
+        mainPanel.add(new SettingsPanel(this), "SETTINGS");
         add(mainPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
@@ -32,6 +33,11 @@ public class MainFrame extends JFrame {
     // < 게임화면 보여주기 >
     public void showGame() {
         cardLayout.show(mainPanel, "GAME");
+    }
+
+    // < 설정화면 보여주기 >
+    public void showSettings() {
+        cardLayout.show(mainPanel, "SETTINGS");
     }
 
     // < 홈 화면 보여주기 >

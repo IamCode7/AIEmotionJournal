@@ -15,6 +15,7 @@ public class MainFrame extends JFrame {
     private JPanel mainPanel = new JPanel(cardLayout);
     // == mainPanel.setLayout(cardLayout);
     private String curId;
+    private CalendarPanel calendarPanel;
 
     public MainFrame(){
         setTitle("AI 감정일기");
@@ -25,6 +26,8 @@ public class MainFrame extends JFrame {
         mainPanel.add(new StartPanel(this), "START");
         mainPanel.add(new GamePanel(this),"GAME");
         mainPanel.add(new SettingsPanel(this), "SETTINGS");
+        calendarPanel = new CalendarPanel(this);
+        mainPanel.add(calendarPanel, "CALENDAR");
         add(mainPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         setVisible(true);
@@ -38,6 +41,12 @@ public class MainFrame extends JFrame {
     // < 설정화면 보여주기 >
     public void showSettings() {
         cardLayout.show(mainPanel, "SETTINGS");
+    }
+
+    // < 캘린더 화면 보여주기 >
+    public void showCalendar() {
+        calendarPanel.refreshCalendar();
+        cardLayout.show(mainPanel, "CALENDAR");
     }
 
     // < 홈 화면 보여주기 >

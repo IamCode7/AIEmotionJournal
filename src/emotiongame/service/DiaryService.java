@@ -3,10 +3,8 @@ package emotiongame.service;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
-import java.util.HexFormat;
-import java.util.LinkedHashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.time.*;
+import java.util.*;
 
 public class DiaryService {
 
@@ -34,6 +32,36 @@ public class DiaryService {
         // - resolve("diaries") => 사용자 홈/.ai-emotion-journal/user-data/616263/diaries
     }
 
+    public boolean hasDiary(String userId, LocalDate date) {
+        Path diaryDir = getDiaryDir(userId);
+        Path diaryFile = diaryDir.resolve(date.toString() + ".txt");
+        return Files.exists(diaryFile);
+    }
+
+    // < 특정 날짜의 일기 불러오기 >
+    public String loadDiary(String userId, LocalDate date)
+            throws IOException {
+        Path diaryDir = getDiaryDir(userId);
+        Path diaryFile = diaryDir.resolve(date.toString() + ".txt");
+        return Files.readString(diaryFile, StandardCharsets.UTF_8);
+    }
+    // - readString : 읽은 다이어리를 하나의 string으로 가지고 옴
+
+    // < 일기 내용에서 감정 정보 추출 >
+    public List<String> extractEmotions(String content) {
+
+        List<String> emotions = new ArrayList<>();
+        String[] lines = content.split("\n");
+        for (String line : lines) {
+            if (line.startsWith("감정: ")) {
+                String emotion = line.substring("감정: ".length()).trim();
+                emotions.add(emotion);
+            }
+        }
+        return emotions;
+    }
+    // - substring : 지정된 문자부터 문자열 끝까지 반환
+
     // < 해당 계정의 일기를 계정 폴더에 저장 -> 파일 ID 호출>
     public String saveDiary(String userId, String content) throws IOException {
         Path diaryDir = getDiaryDir(userId);
@@ -42,10 +70,8 @@ public class DiaryService {
         Files.createDirectories(diaryDir);
         // - diaryDir 경로에 폴더 만들기 --> 중간 폴더 없으면 함께 생성
 
-        String diaryId = UUID.randomUUID().toString();
-        // => 각 계정의 각 일기마다 고유한 ID를 붙임( 구분용 )
-        // - 1. UUID : 자바에서 다른 값과 겹칠 가능성이 낮은 고유 아이디 생성
-        // - 2. 숫자 -> 문자열 : toString();
+        String diaryId = LocalDate.now().toString();
+        // - 날짜 == 다이어리 제목
 
         Path diaryFile = diaryDir.resolve(diaryId + ".txt");
         // - 저장할 파일 경로 만들기

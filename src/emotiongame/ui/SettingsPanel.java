@@ -6,6 +6,7 @@ import emotiongame.service.ApiKeyService;
 import java.io.IOException;
 
 public class SettingsPanel extends JPanel {
+    private JLabel apiStatusLbl = new JLabel();
     public SettingsPanel(MainFrame frame) {
 
         // < 설정 제목 >
@@ -49,9 +50,31 @@ public class SettingsPanel extends JPanel {
                 showDeleteApiKeyDialog();
             }
         });
+
+        // < api 등록 활성화 표시 >
+        apiStatusLbl.setBounds(20,200,455,30);
+        add(apiStatusLbl);
+        apiKeyStatus();
     }
 
+    // < api 등록 상태 확인 메서드 >
+    private void apiKeyStatus() {
+        try {
+            String apiKey = ApiKeyService.loadApiKey();
 
+            if (apiKey.isEmpty()) {
+                apiStatusLbl.setText("API Key 미등록");
+                apiStatusLbl.setForeground(Color.RED);
+            } else {
+                apiStatusLbl.setText("API Key 등록됨");
+                apiStatusLbl.setForeground(new Color(0, 128, 0));
+            }
+        } catch (IOException e) {
+            apiStatusLbl.setText("API Key 확인 실패");
+            apiStatusLbl.setForeground(Color.RED);
+    }
+        
+    }
 
     // < API KEY 입력창 >
     private void showApiKeyDialog(){
@@ -80,6 +103,7 @@ public class SettingsPanel extends JPanel {
 
             try {
                 ApiKeyService.saveApiKey(apiKey);
+                apiKeyStatus();
                 JOptionPane.showMessageDialog(this, "API Key 저장 완료");
             } catch(IOException e){
                 JOptionPane.showMessageDialog(this, "API Key 저장 실패");
@@ -99,6 +123,7 @@ public class SettingsPanel extends JPanel {
         if(result == JOptionPane.YES_OPTION){
             try {
                 ApiKeyService.deleteApiKey();
+                apiKeyStatus();
                 JOptionPane.showMessageDialog(this, "API key 삭제 완료");
             } catch(IOException e){
                 JOptionPane.showMessageDialog(this, "API key 삭제 실패");

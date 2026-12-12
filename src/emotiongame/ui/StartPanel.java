@@ -6,9 +6,13 @@ import java.awt.event.*;
 import java.net.URL;
 import emotiongame.service.ApiKeyService;
 import java.io.IOException;
+import emotiongame.service.DiaryService;
+import java.time.*;
 
 // 메인화면 - 패널
 public class StartPanel extends JPanel {
+    private final DiaryService diaryService = new DiaryService();
+
     public StartPanel(MainFrame frame){
         setLayout(null);
 
@@ -22,6 +26,18 @@ public class StartPanel extends JPanel {
         settingBtn.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e){
                 frame.showSettings();
+            }
+        });
+
+        // < 캘린더 버튼 >
+        JButton calendarButton = new JButton("캘린더");
+        calendarButton.setBounds(150, 420, 200, 50);
+        add(calendarButton);
+
+        // < 캘린더 버튼 클릭 이벤트 >
+        calendarButton.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                frame.showCalendar();
             }
         });
 
@@ -66,6 +82,19 @@ public class StartPanel extends JPanel {
         startButton.addActionListener(new ActionListener() {
             @Override 
             public void actionPerformed(ActionEvent e) {
+
+                // < 현재 로그인한 사용자 ID >
+                String userId = frame.getCurId();
+
+                // < 오늘 일기 작성 여부 확인 >
+                if (diaryService.hasDiary(userId, LocalDate.now())) {
+                    JOptionPane.showMessageDialog(
+                        StartPanel.this,
+                        "오늘은 이미 일기를 작성했어요!"
+                    );
+                    return;
+                }
+
                 try{
                     String apiKey = ApiKeyService.loadApiKey();
                     if(apiKey.isEmpty()){

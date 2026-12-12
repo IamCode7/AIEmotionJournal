@@ -4,12 +4,15 @@ import emotiongame.service.DiaryService;
 import java.io.IOException;
 import emotiongame.model.EmotionResult;
 import emotiongame.service.AIEmotionAnalyzer;
+import emotiongame.service.CharacterService;
+
 import java.util.*;
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import java.net.URL;
-import java.util.List;
+
+
 
 // 게임 화면 - 패널
 public class GamePanel extends JPanel {
@@ -173,17 +176,44 @@ public class GamePanel extends JPanel {
                         @Override
                         protected void done() {
                             // => done은 백그라운드 작업이 끝나면 자동 호출
-                            Icon presIcon = imageLabel.getIcon();
-
+                        
                             try {
                                 EmotionResult aiResult = get();
                                 // => SwingWorker의 백그라운드 작업 결과물을 가지고 옴
 
                                 String emotion = aiResult.getMainEmotion();
+                                String imagePath = CharacterService.getCharacterPath(emotions, emotion);
+
+                                // < 이미지 파일 존재 여부 확인 >
+                                if (getClass().getResource(imagePath) == null) {
+                                    throw new IllegalStateException("이미지 파일을 찾을 수 없습니다.");
+                                }
                                 
+                                // < 마지막 질문이라면 일기 저장 >
+                                if (answers.size() + 1 == questions.length) {
+
+                                    StringBuilder content = new StringBuilder();
+
+                                    // < 기존 질문과 답변 및 감정 추가 >
+                                    for (int i = 0; i < answers.size(); i++) {
+                                        content.append(questions[i]).append("\n")
+                                                .append(answers.get(i)).append("\n")
+                                                .append("감정: ").append(emotions.get(i))
+                                                .append("\n\n");
+                                    }
+
+                                    // < 현재 질문과 답변 및 감정 추가 >
+                                    content.append(questions[qListNumber]).append("\n")
+                                            .append(answer).append("\n")
+                                            .append("감정: ").append(emotion)
+                                            .append("\n\n");
+                                    // < 일기 파일 저장 >
+                                    diaryService.saveDiary(userId, content.toString());
+                                }
+
                                 answers.add(answer);
                                 emotions.add(emotion);
-                                evolveCharacter(emotion);
+                                changeImage(imagePath);
 
                                 JOptionPane.showMessageDialog(
                                         GamePanel.this,
@@ -194,26 +224,6 @@ public class GamePanel extends JPanel {
                                 );
                                 // => 분석된 감정 팝업으로 보여주기
                                 // - 1. getMainEmotion() : model/EmotionResult.java  
-
-                                
-                                ArrayList<String> nextAnswers = new ArrayList<>(answers);
-                                nextAnswers.add(answer);
-                                // => 기존 답변에 이번 답변까지 포함한 임시 목록 만들기
-                                // - nextAnswers : 임시 리스트 ( 답변 추가 용 )
-
-                                
-                                if (nextAnswers.size() == questions.length) {
-                                    StringBuilder content = new StringBuilder();
-                                    for (int i = 0; i < questions.length; i++) {
-                                        content.append(questions[i]).append("\n")
-                                                .append(nextAnswers.get(i)).append("\n\n");
-                                    }
-                                    // 로그인한 계정의 폴더에 일기 하나 저장
-                                    diaryService.saveDiary(userId, content.toString());
-                                }
-                                // => 질문 3개에 모두 답했다면 파일에 저장
-                                // - 1. StringBuilder : 문자열 이어 붙이는 객체
-
                                 
                                 System.out.println("누적 감정 : " + emotions);
                                 qListNumber++;
@@ -228,8 +238,6 @@ public class GamePanel extends JPanel {
                                             GamePanel.this,
                                             "일기를 저장했어요!"
                                     );
-
-                                    
                                     answers.clear();
                                     // - 기존 답변 초기화
                                     emotions.clear();
@@ -244,6 +252,7 @@ public class GamePanel extends JPanel {
 
                                     question.setText(questions[0]);
                                     answerArea.setText("");
+                                    frame.showStart();
                                 }
 
                             } catch (IOException e) {
@@ -268,6 +277,7 @@ public class GamePanel extends JPanel {
                             } finally {
                                 // 성공하거나 실패해도 제출 버튼 다시 활성화
                                 submitButton.setEnabled(true);
+                                System.out.println("done 메서드 종료");
                             }
                         }
                     };
@@ -301,7 +311,6 @@ public class GamePanel extends JPanel {
     // < 이미지 경로 받아서 화면에 표시 >
     // - 사용자에 답변에 따른 캐릭터 변화 
     private void changeImage(String Path){
-
         URL imageUrl = getClass().getResource(Path);
         if(imageUrl == null) {
             throw new IllegalStateException("이미지 파일을 찾을 수 없어요 ㅜㅜ" + Path);
@@ -313,75 +322,4 @@ public class GamePanel extends JPanel {
     }
     // - setIcon : 현재 이미지를 바꾸는 기능
 
-    // < 감정 이름을 영어로 바꿈 >
-    // -> 감정 이름이 영어여야지 이미지를 찾을 수 있음.
-    private String toEnglishEmotion(String emotion) {
-        switch (emotion) {
-            case "기쁨":
-                return "joy";
-            case "슬픔":
-                return "sadness";
-            case "분노":
-                return "anger";
-            case "불안":
-                return "anxiety";
-            case "평온":
-                return "calm";
-            default:
-                throw new IllegalArgumentException("잘못된 감정");
-        }
-    }
-
-    // < 이미지 진화 기능(이미지 파일 이름 구하기) > 
-    private void evolveCharacter(String emotion){
-        String[] emotinoOrder = {
-            "기쁨", "슬픔", "분노", "불안", "평온"
-        };
-
-        String fileName = "";
-        for(String t : emotinoOrder){
-            int count = 0;
-            for(String e: emotions) {
-                if(t.equals(e)) count++;
-            }
-
-            for(int i = 0;i< count ;i++){
-                if(!fileName.isEmpty()) {
-                    fileName += "_";
-                }
-
-                fileName += toEnglishEmotion(t);
-            }
-        }
-        fileName += ".png";
-        System.out.println("이미지 파일명 : " + fileName);
-
-        int stage = emotions.size();
-
-        String folder;
-
-        switch(stage){
-            case 1:
-                folder = "baby";
-                break;
-            case 2:
-                folder = "growth";
-                break;
-            case 3:
-                folder = "adult";
-                break;
-            default:
-                return;
-        }
-
-        String imagePath = "/images/" + folder + "/" + fileName;
-        System.out.println("이미지 경로 : " + imagePath);
-        changeImage(imagePath);
-    }
-    // - 5개의 감정을 앞에서 부터 차례로 내 일기의 감정들과 비교
-    // - 예를 들어 기쁨이란 감정이 두번 저장되어있으면 count = 2
-    // - 총 감정 횟수가 같지만 순서가 다른 경우 파일 이름을 동일하게 하기 위해 구현
-    // - evolveCharacter() (감정 등장 횟수 계산) -> toEnglishEmotion() (한글 감정 영어로) -> evolveCharacter() : 파일명 완성
-    // - stage : emotions에 저장된 감정의 개수 마다 사용자의 대답 횟수를 구함
-    // - foler 경로를 구하고 -> folder 경로와 fileName으로 imagePath를 구하고 -> 이미지를 바꿈
 }

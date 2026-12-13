@@ -141,6 +141,11 @@ public class CalendarPanel extends JPanel {
             // < 해당 날짜의 LocalDate 객체 생성 >
             LocalDate date = currentMonth.atDay(day);
 
+            // < 오늘 날짜 강조 표시 >
+            if(date.equals(LocalDate.now())){
+                dateLabel.setBorder(BorderFactory.createLineBorder(Color.BLUE, 2));
+            }
+
             // < 일기 존재 여부 확인 >
             if (diaryService.hasDiary(userId, date)) {
                 

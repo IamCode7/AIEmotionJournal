@@ -16,6 +16,7 @@ public class MainFrame extends JFrame {
     // == mainPanel.setLayout(cardLayout);
     private String curId;
     private CalendarPanel calendarPanel;
+    private StartPanel startPanel;
 
     public MainFrame(){
         setTitle("AI 감정일기");
@@ -23,7 +24,8 @@ public class MainFrame extends JFrame {
         setResizable(false);
         // 메인 패널에 로그인 화면, 홈 화면, 게임 화면 추가
         mainPanel.add(new LoginPanel(this), "LOGIN");
-        mainPanel.add(new StartPanel(this), "START");
+        startPanel = new StartPanel(this);
+        mainPanel.add(startPanel, "START");
         mainPanel.add(new GamePanel(this),"GAME");
         mainPanel.add(new SettingsPanel(this), "SETTINGS");
         calendarPanel = new CalendarPanel(this);
@@ -51,6 +53,7 @@ public class MainFrame extends JFrame {
 
     // < 홈 화면 보여주기 >
     public void showStart() {
+        startPanel.reStart(curId);
         cardLayout.show(mainPanel, "START");
     }
 
@@ -60,11 +63,19 @@ public class MainFrame extends JFrame {
         showStart();
     }
 
+    // < 로그아웃 > 
+    public void logout() {
+        curId = null;
+        cardLayout.show(mainPanel, "LOGIN");
+    }
+
     // < 현재 아이디 가지고 오기 >
     public String getCurId() {
         return curId;
     }
-    public static void main(String[] args){
-        new MainFrame();
+    public static void main(String[] args) {
+        SwingUtilities.invokeLater(() -> {
+            new MainFrame();
+        });
     }
 }

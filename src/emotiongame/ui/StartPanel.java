@@ -12,6 +12,7 @@ import java.time.*;
 // 메인화면 - 패널
 public class StartPanel extends JPanel {
     private final DiaryService diaryService = new DiaryService();
+    private JButton startButton;
 
     public StartPanel(MainFrame frame){
         setLayout(null);
@@ -29,6 +30,27 @@ public class StartPanel extends JPanel {
             }
         });
 
+        // < 앱 종료 버튼 > 
+        JButton exitBtn = new JButton("X");
+        exitBtn.setBounds(430, 10, 50, 40);
+        add(exitBtn);
+
+        // < 앱 종료 버튼 클릭 이벤트 > 
+        exitBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                int result = JOptionPane.showConfirmDialog(
+                    StartPanel.this,
+                    "프로그램을 종료하시겠습니까?",
+                    "앱 종료",
+                    JOptionPane.OK_CANCEL_OPTION
+                );
+
+                if (result == JOptionPane.OK_OPTION) {
+                    System.exit(0);
+                }
+            }
+        });
+
         // < 캘린더 버튼 >
         JButton calendarButton = new JButton("캘린더");
         calendarButton.setBounds(150, 420, 200, 50);
@@ -38,6 +60,27 @@ public class StartPanel extends JPanel {
         calendarButton.addActionListener(new ActionListener() {
             public void actionPerformed(ActionEvent e) {
                 frame.showCalendar();
+            }
+        });
+
+        // < 로그아웃 버튼 > (추가)
+        JButton logoutBtn = new JButton("로그아웃");
+        logoutBtn.setBounds(150, 490, 200, 50);
+        add(logoutBtn);
+
+        // < 로그아웃 버튼 클릭 이벤트 > (추가)
+        logoutBtn.addActionListener(new ActionListener() {
+            public void actionPerformed(ActionEvent e) {
+                int result = JOptionPane.showConfirmDialog(
+                    StartPanel.this,
+                    "로그아웃 하시겠습니까?",
+                    "로그아웃",
+                    JOptionPane.OK_CANCEL_OPTION
+                );
+
+                if (result == JOptionPane.OK_OPTION) {
+                    frame.logout();
+                }
             }
         });
 
@@ -74,7 +117,7 @@ public class StartPanel extends JPanel {
         // - setBounds : JLabel의 위치와 크기 ( 이안에 이미지를 붙임 )
 
         // < 게임 시작 버튼 >
-        JButton startButton = new JButton("게임 시작");
+        startButton = new JButton("게임 시작");
         startButton.setBounds(150, 350, 200, 50);
         add(startButton);
 
@@ -107,5 +150,17 @@ public class StartPanel extends JPanel {
                 }
             }
         });
+    }
+
+    // < 오늘 일기 여부에 따라 버튼이 비활성화 됌 >
+    public void reStart(String userId) {
+        boolean written = diaryService.hasDiary(userId, LocalDate.now());
+        if (written) {
+            startButton.setText("오늘 일기 작성 완료!");
+            startButton.setEnabled(false);
+        } else {
+            startButton.setText("일기 작성하기");
+            startButton.setEnabled(true);
+        }
     }
 }

@@ -88,7 +88,18 @@ public class GamePanel extends JPanel {
         homeButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                frame.showStart();
+                int result = JOptionPane.showConfirmDialog(
+                    GamePanel.this,
+                    "홈으로 이동하면 지금까지 작성한 내용이 사라집니다.\n홈으로 이동하시겠습니까?",
+                    "일기 작성 취소",
+                    JOptionPane.OK_CANCEL_OPTION
+                );
+                
+                // < 중간에 나갈 시 >
+                if (result == JOptionPane.OK_OPTION) {
+                    resetGame(question, answerArea);
+                    frame.showStart();
+                }
             }
         });
 
@@ -153,6 +164,10 @@ public class GamePanel extends JPanel {
 
                     // 답변 제출 버튼 비활성화
                     submitButton.setEnabled(false);
+                    // AI 분석 중 문구 추가
+                    submitButton.setText("AI 감정 분석 중...");
+                    // 홈 버튼 버튼 비활성화 
+                    homeButton.setEnabled(false);
 
                     // 백그라운드 작업 정의
                     SwingWorker<EmotionResult, Void> worker = new SwingWorker<EmotionResult, Void>() {
@@ -238,20 +253,7 @@ public class GamePanel extends JPanel {
                                             GamePanel.this,
                                             "일기를 저장했어요!"
                                     );
-                                    answers.clear();
-                                    // - 기존 답변 초기화
-                                    emotions.clear();
-                                    // - 기존 감정 초기화
-                                    changeImage("/images/basicEgg/egg.png");
-                                    // - 기본 알 이미지로 변경
-                                    qListNumber = 0;
-                                    // - 질문 번호 초기화
-                                    selectRandomQuestions();
-                                    // => 다음 일기를 작성할 수 있도록 초기화
-                                    // - selectRandomQuestions : 질문 랜덤 뽑기
-
-                                    question.setText(questions[0]);
-                                    answerArea.setText("");
+                                    resetGame(question, answerArea);
                                     frame.showStart();
                                 }
 
@@ -275,8 +277,12 @@ public class GamePanel extends JPanel {
                                 );
 
                             } finally {
+
+                                submitButton.setText("답변 제출");
+                                
                                 // 성공하거나 실패해도 제출 버튼 다시 활성화
                                 submitButton.setEnabled(true);
+                                homeButton.setEnabled(true);
                                 System.out.println("done 메서드 종료");
                             }
                         }
@@ -300,6 +306,20 @@ public class GamePanel extends JPanel {
     ↓
     done()에서 get()으로 객체를 가져옴
     */
+
+    // < 게임 상태 초기화 >
+    private void resetGame(JLabel question, JTextArea answerArea) {
+        answers.clear();
+        emotions.clear();
+
+        changeImage("/images/basicEgg/egg.png");
+
+        qListNumber = 0;
+        selectRandomQuestions();
+
+        question.setText(questions[0]);
+        answerArea.setText("");
+    }
 
     // < 각 파트별 랜덤으로 질문 가져오기 >
     private void selectRandomQuestions() {

@@ -85,4 +85,40 @@ public class CharacterService {
     // - evolveCharacter() (감정 등장 횟수 계산) -> toEnglishEmotion() (한글 감정 영어로) -> evolveCharacter() : 파일명 완성
     // - stage : emotions에 저장된 감정의 개수 마다 사용자의 대답 횟수를 구함
     // - foler 경로를 구하고 -> folder 경로와 fileName으로 imagePath를 구하고 -> 이미지를 바꿈
+
+    // < 성장 단계별 전체 이미지 경로 생성 >
+    public static List<String> getStagePaths(int stage) {
+
+        String[] emotions = {
+            "기쁨", "슬픔", "분노", "불안", "평온"
+        };
+
+        List<String> paths = new ArrayList<>();
+
+        for (int i = 0; i < emotions.length; i++) {
+
+            if (stage == 1) {
+                paths.add(getCharacterPath(
+                        List.of(emotions[i])));
+            }
+
+            for (int j = i; j < emotions.length; j++) {
+
+                if (stage == 2) {
+                    paths.add(getCharacterPath(
+                            List.of(emotions[i], emotions[j])));
+                }
+
+                for (int k = j; k < emotions.length; k++) {
+
+                    if (stage == 3) {
+                        paths.add(getCharacterPath(
+                                List.of(emotions[i], emotions[j], emotions[k])));
+                    }
+                }
+            }
+        }
+
+        return paths;
+    }
 }

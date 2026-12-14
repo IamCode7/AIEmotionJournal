@@ -5,7 +5,9 @@ import java.util.List;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.errors.UnauthorizedException;
-import com.openai.models.ChatModel;
+import com.openai.errors.RateLimitException;       
+import com.openai.errors.OpenAIIoException;        
+import com.openai.errors.InternalServerException; 
 import com.openai.models.responses.ResponseCreateParams;
 import com.openai.models.responses.StructuredResponseCreateParams;
 import java.io.IOException;
@@ -13,7 +15,7 @@ import java.io.IOException;
 public class AIEmotionAnalyzer {
 
         // 사용자에게 하루 일기에 대한 답변을 받아서 AI 호출
-        public EmotionResult analyze(String answer) {
+        public EmotionResult analyze(String userId, String answer) {
 
         // openAI 서버에 요청을 보낼 수 있는 클라이언트 객체 생성
         //OpenAIClient client = OpenAIOkHttpClient.fromEnv();
@@ -40,7 +42,7 @@ public class AIEmotionAnalyzer {
 
         // < 저장된 API키 가지고 오기 >
         try {
-                API_KEY = ApiKeyService.loadApiKey();
+                API_KEY = ApiKeyService.loadApiKey(userId);
         } catch(IOException e){
                 throw new IllegalStateException("API Key 불러오기 실패", e);
         }
@@ -83,6 +85,18 @@ public class AIEmotionAnalyzer {
         } catch (UnauthorizedException e) {
         throw new IllegalStateException(
                 "API Key가 올바르지 않습니다. 설정에서 다시 등록해주세요.", e
+        ); 
+        } catch (RateLimitException e) {
+        throw new IllegalStateException(
+                "API 요청 한도를 초과했습니다. 사용량 및 결제 상태를 확인해주세요.", e
+        );
+        } catch (OpenAIIoException e) {
+        throw new IllegalStateException(
+                "AI 서버에 연결하지 못했거나 응답 시간이 초과되었습니다. 인터넷 연결 상태를 확인하고 다시 시도해주세요.", e
+        );
+        } catch (InternalServerException e) {
+        throw new IllegalStateException(
+                "AI 서버에 오류가 발생했습니다. 잠시 후 다시 시도해주세요.", e
         );
         } finally {
                 client.close();

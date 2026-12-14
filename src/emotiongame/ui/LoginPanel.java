@@ -15,37 +15,68 @@ public class LoginPanel extends JPanel {
 
 
     public LoginPanel(MainFrame frame) {
-        setLayout(null);
 
-        JLabel title = new JLabel("AI 감정일기 로그인", SwingConstants.CENTER);
-        title.setBounds(100, 100, 280, 40);
+        setLayout(null);
+        setBackground(UIStyle.BACKGROUND);
+
+        // < 로그인 화면 제목 >
+        JLabel title = new JLabel("AI 감정일기", SwingConstants.CENTER);
+        title.setBounds(56, 116, 560, 51);
+        title.setFont(UIStyle.TITLE_FONT);
+        title.setForeground(UIStyle.TEXT);
         add(title);
 
-        // < 아이디 라벨 ( 글자 ) 붙이기 >
+        // < 로그인 화면 안내 문구 >
+        JLabel description = new JLabel(
+                "오늘도 함께 성장해요.", SwingConstants.CENTER);
+        description.setBounds(56, 180, 560, 32);
+        description.setFont(UIStyle.SMALL_FONT);
+        description.setForeground(UIStyle.SUBTEXT);
+        add(description);
+
+        // < 로그인 카드 패널 >
+        RoundedPanel loginCard = new RoundedPanel(UIStyle.CARD_BACKGROUND);
+        loginCard.setLayout(null);
+        loginCard.setBounds(91, 244, 490, 386);
+        add(loginCard);
+
+        // < 아이디 라벨 >
         JLabel idLabel = new JLabel("아이디");
-        idLabel.setBounds(100, 165, 280, 25);
-        add(idLabel);
+        idLabel.setBounds(49, 32, 392, 32);
+        idLabel.setFont(UIStyle.BODY_FONT);
+        idLabel.setForeground(UIStyle.TEXT);
+        loginCard.add(idLabel);
 
-        // < 아이디 필드 ( 입력칸 ) 붙이기 >
-        idField.setBounds(100, 195, 280, 35);
-        add(idField);
+        // < 아이디 입력창 >
+        idField.setBounds(49, 71, 392, 57);
+        UIStyle.styleTextInput(idField);
+        loginCard.add(idField);
 
+        // < 비밀번호 라벨 >
         JLabel passwordLabel = new JLabel("비밀번호");
-        passwordLabel.setBounds(100, 245, 280, 25);
-        add(passwordLabel);
+        passwordLabel.setBounds(49, 148, 392, 32);
+        passwordLabel.setFont(UIStyle.BODY_FONT);
+        passwordLabel.setForeground(UIStyle.TEXT);
+        loginCard.add(passwordLabel);
 
-        passwordField.setBounds(100, 275, 280, 35);
-        add(passwordField);
+        // < 비밀번호 입력창 >
+        passwordField.setBounds(49, 186, 392, 57);
+        UIStyle.styleTextInput(passwordField);
+        loginCard.add(passwordField);
 
-        JButton loginBtn = new JButton("로그인");
-        loginBtn.setBounds(100, 335, 130, 40);
-        add(loginBtn);
+        // < 로그인 버튼 >
+        JButton loginBtn = new RoundedButton(
+                "로그인", UIStyle.PRIMARY, UIStyle.PRIMARY_TEXT);
+        loginBtn.setBounds(49, 283, 182, 57);
+        loginCard.add(loginBtn);
 
-        JButton registerButton = new JButton("회원가입");
-        registerButton.setBounds(250, 335, 130, 40);
-        add(registerButton);
+        // < 회원가입 버튼 >
+        JButton registerButton = new RoundedButton(
+                "회원가입", UIStyle.SECONDARY, UIStyle.TEXT);
+        registerButton.setBounds(259, 283, 182, 57);
+        loginCard.add(registerButton);
 
-        // < 로그인 버튼 & 회원가입 버튼 눌렀을 때 이벤트 >
+        // < 로그인 및 회원가입 이벤트 >
         loginBtn.addActionListener(e -> submit(frame, false));
         registerButton.addActionListener(e -> submit(frame, true));
     }

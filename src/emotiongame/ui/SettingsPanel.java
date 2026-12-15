@@ -4,7 +4,10 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
 import emotiongame.service.ApiKeyService;
+import emotiongame.service.SoundService;
+
 import java.io.IOException;
+import emotiongame.service.ApiKeyService;
 
 public class SettingsPanel extends JPanel {
 
@@ -75,8 +78,7 @@ public class SettingsPanel extends JPanel {
         apiPanel.add(apiTitle);
 
         // < API Key 안내 문구 >
-        JLabel apiDescription = new JLabel(
-                "AI 감정 분석에 필요한 API Key를 관리합니다.");
+        JLabel apiDescription = new JLabel("AI 감정 분석에 필요한 API Key를 관리합니다.");
 
         apiDescription.setBounds(28, 64, 532, 39);
         apiDescription.setFont(UIStyle.SMALL_FONT);
@@ -188,8 +190,8 @@ public class SettingsPanel extends JPanel {
 
         } catch (IOException e) {
 
-            JOptionPane.showMessageDialog(
-                    this, "API Key 불러오기 실패");
+            SoundService.play("/sounds/ui/error.wav");
+            JOptionPane.showMessageDialog(this, "API Key 불러오기 실패");
 
             return;
         }
@@ -209,26 +211,21 @@ public class SettingsPanel extends JPanel {
 
             if (apiKey.isEmpty()) {
 
-                JOptionPane.showMessageDialog(
-                        this, "API Key를 입력해주세요.");
+                SoundService.play("/sounds/ui/error.wav");
+                JOptionPane.showMessageDialog(this, "API Key를 입력해주세요.");
 
                 return;
             }
 
             try {
-
                 // < 현재 로그인한 계정에 API Key 저장 >
                 ApiKeyService.saveApiKey(frame.getCurId(), apiKey);
-
                 apiKeyStatus();
-
-                JOptionPane.showMessageDialog(
-                        this, "API Key 저장 완료");
-
+                SoundService.play("/sounds/ui/success.wav");
+                JOptionPane.showMessageDialog(this, "API Key 저장 완료");
             } catch (IOException e) {
-
-                JOptionPane.showMessageDialog(
-                        this, "API Key 저장 실패");
+                SoundService.play("/sounds/ui/error.wav");
+                JOptionPane.showMessageDialog(this, "API Key 저장 실패");
             }
         }
     }
@@ -257,11 +254,13 @@ public class SettingsPanel extends JPanel {
 
                 apiKeyStatus();
 
+                SoundService.play("/sounds/ui/success.wav");
                 JOptionPane.showMessageDialog(
                         this, "API key 삭제 완료");
 
             } catch (IOException e) {
 
+                SoundService.play("/sounds/ui/error.wav");
                 JOptionPane.showMessageDialog(
                         this, "API key 삭제 실패");
             }

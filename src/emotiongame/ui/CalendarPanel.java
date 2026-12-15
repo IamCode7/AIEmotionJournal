@@ -6,6 +6,7 @@ import java.awt.event.*;
 import java.time.*;
 import emotiongame.service.DiaryService;
 import emotiongame.service.CharacterService;
+import emotiongame.service.SoundService;
 import java.io.IOException;
 import java.net.URL;
 import java.util.List;
@@ -266,6 +267,7 @@ public class CalendarPanel extends JPanel {
 
                         } catch (IOException ex) {
 
+                            SoundService.play("/sounds/ui/error.wav");
                             JOptionPane.showMessageDialog(
                                     CalendarPanel.this,
                                     "일기를 불러오지 못했습니다."

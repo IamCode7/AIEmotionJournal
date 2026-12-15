@@ -1,13 +1,37 @@
+/*
+--- MainFrame ---
+프로그램 창을 띄우고, 6장의 창을 관리, 로그인 한 사람의 아이디 기억
+-----------------
+>> MainFrame() : 공통 팝업 디자인 설정, 메인 패널에 로그인, 게임 시작, 게임, 캘린더, 컬렉션 화면 붙이기.
+>> showGame() : 게임화면 보여주기
+>> showSettings() : 설정화면 보여주기, api 연결되었는지 확인
+>> showCalender() : 캘린더 화면 보여주기, 달력 갱신
+>> showCallection() : 컬렉션 화면 보여주기, 캐릭터 파일에서 읽기
+>> showStart() : 홈 화면 보여주기, 오늘 일기를 썻는지 확인
+>> loginSuccess() : 로그인 성공시 아이디 저장, 홈 화면 이동
+>> logout() : 아이디 초기화, 메인화면으로 이동하기
+>> getCurId() : 현재 아이디 가지고 오기
+
+>>> MAIN : 화면 실행
+
+*/
+
 package emotiongame.ui;
 
+import emotiongame.service.SoundService;
 import javax.swing.*;
 import java.awt.*;
 
 
 /*
-< 사용자 관리 경로 >
-1. 사용자 개인 정보 관리 : C:\Users\Admin\.ai-emotion-journal\ users-plain.properties
-2. 계정 별 사용자 일기 관리 : C:\Users\Admin\ai-emotion-journal\ user-data
+< 저장 파일 경로 >
+- 기준 위치 : 프로그램을 실행한 폴더 (보통 AIEmotionJournal 프로젝트 폴더)
+- 계정 폴더 : 아이디를 16진수로 바꾼 이름 (예: 아이디 abc -> 616263)
+
+1. 계정 정보 (아이디=비밀번호) : data/users-plain.properties
+2. 계정별 일기 (하루에 파일 1개, 파일 이름은 날짜) : data/user-data/616263/diaries/2026-12-15.txt
+3. 계정별 컬렉션 (캐릭터 이미지=처음 얻은 시각) : data/user-data/616263/collection.properties
+4. 계정별 API 키 : data/user-data/616263/config.properties
 */
 
 // < 메인화면 >
@@ -45,6 +69,7 @@ public class MainFrame extends JFrame {
         mainPanel.add(collectionPanel, "COLLECTION");
         add(mainPanel);
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        SoundService.playBgm("/sounds/bgm/diary.wav");
         setVisible(true);
     }
 
@@ -96,8 +121,6 @@ public class MainFrame extends JFrame {
         return curId;
     }
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(() -> {
             new MainFrame();
-        });
     }
 }

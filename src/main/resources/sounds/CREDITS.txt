@@ -1,0 +1,22 @@
+[ 사운드 출처 ]
+
+모든 원본은 CC0 1.0 (퍼블릭 도메인) 입니다.
+상업적 사용, 수정, 재배포가 가능하고 출처 표시 의무도 없습니다.
+https://creativecommons.org/publicdomain/zero/1.0/
+
+공통 가공: Java 기본 라이브러리로 재생할 수 있게 WAV(16bit)로 변환, 앞뒤 무음 제거, 음량 맞춤.
+Freesound 파일은 원본 대신 공개된 고음질 미리듣기(OGG)를 받아 변환했습니다.
+
+파일                     원본 / 제작자                                        주소
+-----------------------  ---------------------------------------------------  ----------------------------------------------------------------
+bgm/home.wav             Cozy Puzzle Title / MintoDog                         https://opengameart.org/content/cozy-puzzle-title
+bgm/diary.wav            Forget Me Not (looped) / Kistol                      https://opengameart.org/content/forget-me-not
+
+ui/click.wav             Interface Sounds (drop_003) / Kenney                 https://opengameart.org/content/interface-sounds
+ui/success.wav           Interface Sounds (confirmation_001) / Kenney         https://opengameart.org/content/interface-sounds
+ui/error.wav             Interface Sounds (question_004) / Kenney             https://opengameart.org/content/interface-sounds
+ui/new_character.wav     Spacey 1up/Power up / GameAudio                      https://freesound.org/people/GameAudio/sounds/220173/
+
+stage/baby.wav           egg crack8 / Reitanna                                https://freesound.org/people/Reitanna/sounds/244739/
+stage/growth.wav         Comical Sprout / Jofae                               https://freesound.org/people/Jofae/sounds/364692/
+stage/adult.wav          Sparkle Burst / Qvantor                              https://freesound.org/people/Qvantor/sounds/880771/

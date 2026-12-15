@@ -2,6 +2,8 @@ package emotiongame.ui;
 
 import javax.swing.*;
 import java.awt.*;
+import emotiongame.service.SoundService;
+import java.awt.event.ActionEvent;
 
 
 public class RoundedButton extends JButton {
@@ -28,8 +30,12 @@ public class RoundedButton extends JButton {
         setRolloverEnabled(true);
     }
 
+    protected void fireActionPerformed(ActionEvent e) {
+        SoundService.play("/sounds/ui/click.wav");
+        super.fireActionPerformed(e);
+    }
+
     // < 둥근 버튼 배경 그리기 >
-    @Override
     protected void paintComponent(Graphics g) {
 
         Graphics2D g2 = (Graphics2D) g.create();

@@ -5,6 +5,7 @@ import java.awt.*;
 import java.awt.event.*;
 import emotiongame.service.CollectionService;
 import emotiongame.service.CharacterService;
+import emotiongame.service.SoundService;
 import java.util.List;
 import java.util.ArrayList;
 import java.util.Properties;
@@ -190,6 +191,7 @@ public class CollectionPanel extends JPanel {
         try {
             collection = collectionService.loadCollection(frame.getCurId());
         } catch (IOException e) {
+            SoundService.play("/sounds/ui/error.wav");
             JOptionPane.showMessageDialog(
                     frame,
                     "컬렉션을 불러오지 못했습니다."

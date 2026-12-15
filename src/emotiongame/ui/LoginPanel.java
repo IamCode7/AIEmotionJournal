@@ -1,9 +1,22 @@
+/*
+--- LoginFrame ---
+적힌 아이디 비번을 UserService로 보내고 확인 -> 성공여부에 따라 다음 동작
+-----------------
+>> LoginPanel() :  [new LoginPanel(this)로 호출] 여러가지 패널을 붙임
+>> submit() : 회원가입이면 true 반환
+
+>>> MAIN : 화면 실행
+
+*/
+
 package emotiongame.ui;
 
+import emotiongame.service.SoundService;
 import emotiongame.service.UserService;
 import java.io.IOException;
 import java.util.*;
 import javax.swing.*;
+import emotiongame.service.UserService;
 
 public class LoginPanel extends JPanel {
     // <login이나 register 호출>
@@ -93,8 +106,10 @@ public class LoginPanel extends JPanel {
                 boolean registered = userService.register(id, password);
                 // < 중복 -> 이미 사용 중인 아이디, 중복X -> 가입 완료! >
                 if (registered) {
+                    SoundService.play("/sounds/ui/success.wav");
                     JOptionPane.showMessageDialog(this, "가입 완료! 다시 로그인해 주세요.");
                 } else {
+                    SoundService.play("/sounds/ui/error.wav");
                     JOptionPane.showMessageDialog(this, "이미 사용 중인 아이디입니다.");
                 }
                 return;
@@ -105,17 +120,21 @@ public class LoginPanel extends JPanel {
 
             // < 저장된 비번이 있다면 메인화면 보여주기 >
             if (loggedIn) {
+                SoundService.play("/sounds/ui/success.wav");
                 frame.loginSuccess(id);
             } else {
+                SoundService.play("/sounds/ui/error.wav");
                 JOptionPane.showMessageDialog(this, "아이디 또는 비밀번호가 올바르지 않습니다.");
             }
             // < 아이디가 조건에 맞지 않을 때 >
         } catch (IllegalArgumentException e) {
+            SoundService.play("/sounds/ui/error.wav");
             JOptionPane.showMessageDialog(this, e.getMessage());
             // - service 클래스의 예외 처리 실행 파일
 
             // < 파일처리에 오류가 생겼을 때 >
         } catch (IOException e) {
+            SoundService.play("/sounds/ui/error.wav");
             JOptionPane.showMessageDialog(this, "계정 파일을 읽거나 저장하지 못했습니다.");
             
 

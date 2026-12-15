@@ -4,6 +4,7 @@ import java.awt.*;
 import javax.swing.*;
 import java.awt.event.*;
 import java.net.URL;
+import emotiongame.service.SoundService;
 import emotiongame.service.ApiKeyService;
 import java.io.IOException;
 import emotiongame.service.DiaryService;
@@ -42,7 +43,6 @@ public class StartPanel extends JPanel {
     // < 앱 종료 버튼 클릭 이벤트 >
     exitBtn.addActionListener(new ActionListener() {
         public void actionPerformed(ActionEvent e) {
-
             int result = JOptionPane.showConfirmDialog(
                     StartPanel.this,
                     "프로그램을 종료하시겠습니까?",
@@ -73,65 +73,53 @@ public class StartPanel extends JPanel {
     add(description);
 
     // < 캐릭터 이미지 패널 >
-    RoundedPanel characterPanel =
-            new RoundedPanel(UIStyle.CARD_BACKGROUND);
+    RoundedPanel characterPanel = new RoundedPanel(UIStyle.CARD_BACKGROUND);
+    // - 캐릭터를 담을 판(흰판)
 
     characterPanel.setLayout(null);
     characterPanel.setBounds(56, 186, 560, 257);
     add(characterPanel);
 
     // < 이미지 파일 가지고 오기 >
-    URL imageUrl = getClass().getResource(
-            "/images/MainImage/test.png");
+    URL imageUrl = getClass().getResource("/images/MainImage/test.png");
 
     // < 클래스 패스 확인 코드 >
-    System.out.println("클래스 패스 : "
-            + System.getProperty("java.class.path"));
+    System.out.println("클래스 패스 : " + System.getProperty("java.class.path"));
 
     // < 이미지 파일 확인 >
     if (imageUrl == null) {
-        throw new IllegalStateException(
-                "이미지 파일을 찾을 수 없어요ㅜㅜ");
+        System.out.println("이미지 파일을 찾을 수 없어요ㅜㅜ");
     }
+    // 
 
     // < 이미지 불러오기 및 크기 조절 >
     ImageIcon imageIcon = new ImageIcon(imageUrl);
     Image image = imageIcon.getImage();
 
-    Image scaledImage = image.getScaledInstance(
-            462, 231, Image.SCALE_REPLICATE);
+    Image scaledImage = image.getScaledInstance(462, 231, Image.SCALE_REPLICATE);
+    // Image.SCALE_REPLICATE : 안티엘리어싱
 
     JLabel imageLabel = new JLabel(new ImageIcon(scaledImage));
     imageLabel.setBounds(49, 13, 462, 231);
+    // - image 는 원시 이미지, imageIcon 은 이미지를 부품에 넣을 수 있도록 감싼것
 
     characterPanel.add(imageLabel);
 
     // < 게임 시작 버튼 >
-    startButton = new RoundedButton(
-            "일기 작성하기",
-            UIStyle.PRIMARY,
-            UIStyle.PRIMARY_TEXT);
+    startButton = new RoundedButton("일기 작성하기", UIStyle.PRIMARY, UIStyle.PRIMARY_TEXT);
 
     startButton.setBounds(91, 469, 490, 62);
     add(startButton);
 
     // < 게임 시작 버튼 클릭 이벤트 >
     startButton.addActionListener(new ActionListener() {
-
-        @Override
         public void actionPerformed(ActionEvent e) {
-
             // < 현재 로그인한 사용자 ID >
             String userId = frame.getCurId();
 
             // < 오늘 일기 작성 여부 확인 >
             if (diaryService.hasDiary(userId, LocalDate.now())) {
-
-                JOptionPane.showMessageDialog(
-                        StartPanel.this,
-                        "오늘은 이미 일기를 작성했어요!"
-                );
-
+                JOptionPane.showMessageDialog( StartPanel.this, "오늘은 이미 일기를 작성했어요!");
                 return;
             }
 
@@ -139,6 +127,7 @@ public class StartPanel extends JPanel {
                 String apiKey = ApiKeyService.loadApiKey(userId);
 
                 if (apiKey.isEmpty()) {
+                    SoundService.play("/sounds/ui/error.wav");
                     JOptionPane.showMessageDialog(
                             StartPanel.this,
                             "설정에서 API KEY를 등록해주세요"
@@ -150,6 +139,7 @@ public class StartPanel extends JPanel {
                 frame.showGame();
 
             } catch (IOException ex) {
+                SoundService.play("/sounds/ui/error.wav");
                 JOptionPane.showMessageDialog(
                         StartPanel.this,
                         "설정에서 API KEY 불러오기 실패"

@@ -32,6 +32,7 @@ public class DiaryService {
         // - resolve("diaries") => 사용자 홈/.ai-emotion-journal/user-data/616263/diaries
     }
 
+    // < 다이어리 파일이 존재하는 지 확인 >
     public boolean hasDiary(String userId, LocalDate date) {
         Path diaryDir = getDiaryDir(userId);
         Path diaryFile = diaryDir.resolve(date.toString() + ".txt");

@@ -23,6 +23,7 @@ public class CollectionService {
         "user-data"
     );
 
+    // < 도감 파일 경로 계산 >
     private Path getCollectionFile(String userId) {
 
         if (userId == null || !userId.matches("[A-Za-z0-9_]{3,20}")) {
@@ -31,6 +32,7 @@ public class CollectionService {
         String folderName = HexFormat.of().formatHex(userId.getBytes(StandardCharsets.UTF_8));
         return dataDir.resolve(folderName).resolve("collection.properties");
     }
+    // - GmaePanel, collectionPanel -> loadCollection -> ID -> getCollectionFile
 
     // < 컬렉션 데이터 불러오기 > 
     public Properties loadCollection(String userId) throws IOException {
@@ -64,33 +66,6 @@ public class CollectionService {
         }
         return true;
     }
+    // - GamePanel -> unlockcharacter <- getCollectionFile -> 처음이면 저장 -> collectionPanel card.setIcon
 
-    // < 성장 단계별 전체 이미지 경로 생성 >
-    private static List<String> getStagePaths(int stage) {
-
-        String[] emotions = {"기쁨", "슬픔", "분노", "불안", "평온"};
-        List<String> paths = new ArrayList<>();
-        for (int i = 0; i < emotions.length; i++) {
-            if (stage == 1) {
-                paths.add(CharacterService.getCharacterPath(
-                        List.of(emotions[i])));
-            }
-
-            for (int j = i; j < emotions.length; j++) {
-                if (stage == 2) {
-                    paths.add(CharacterService.getCharacterPath(
-                            List.of(emotions[i], emotions[j])));
-                }
-
-                for (int k = j; k < emotions.length; k++) {
-
-                    if (stage == 3) {
-                        paths.add(CharacterService.getCharacterPath(
-                                List.of(emotions[i], emotions[j], emotions[k])));
-                    }
-                }
-            }
-        }
-        return paths;
-    }
 }
